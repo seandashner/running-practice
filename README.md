@@ -20,6 +20,18 @@ or alongside, a human coach.
 
 ---
 
+## Requirements
+
+- **[Claude Code](https://claude.com/claude-code) + an Anthropic API key** — the
+  agent *is* the coach; this is how you run the coaching loop.
+- **Node.js ≥ 20** — for the plan generator and data scripts.
+- *Optional:* a free **[intervals.icu](https://intervals.icu)** account for live
+  sync. No account? Just paste run screenshots — that path needs nothing.
+
+New to Claude Code? It's a CLI you point at a folder; install it, open this repo,
+and type `/onboard`. Comfortable in a terminal is enough — you don't need to be a
+developer.
+
 ## Why "practice," not "marathon"
 
 Every distance from 5k to marathon is built on the same aerobic base, so the base
@@ -49,26 +61,31 @@ but is never required for a usable plan.
 ## Quick start
 
 ```bash
-git clone <this repo> && cd running-practice
+git clone https://github.com/<you>/running-practice && cd running-practice
 npm install
+```
 
-# See the floor immediately — generate one of the worked examples:
+Then **open the folder in Claude Code and run `/onboard`** — this is the real
+starting point. It asks what you're training for, your time budget, terrain,
+injury history, and zone method, then writes your `ATHLETE.md` and a seed
+`plan.yaml` and proves the loop. (Prefer to set up by hand? Copy
+`ATHLETE.template.md` → `ATHLETE.md` and fill it in.)
+
+After that, the loop is two skills:
+
+- **`/post-run`** — gets a run in (Intervals.icu sync or a pasted screenshot),
+  reads it against your ruleset, and logs it.
+- **`/phase-retro`** — at the end of a ~4-week block, synthesizes the trends.
+
+**No Claude Code yet, just curious?** You can see the deterministic plan
+generator (the "floor") on its own — no agent, no key:
+
+```bash
 npm run plan-gen -- --example base      # rolling aerobic base, no race
 npm run plan-gen -- --example 5k        # 12-week 5k countdown
 npm run plan-gen -- --example marathon  # 21-week marathon build
-
-# Generate your own from a JSON inputs file:
-npm run plan-gen -- --inputs my-inputs.json --out plan.yaml
+npm run plan-gen -- --inputs my-inputs.json --out plan.yaml   # your own
 ```
-
-Then open the repo in Claude Code and run **`/onboard`** — it asks what you're
-training for, your time budget, terrain, injury history, and zone method, then
-writes your `ATHLETE.md` and a seed `plan.yaml` and proves the loop. (Prefer to
-do it by hand? Copy `ATHLETE.template.md` → `ATHLETE.md` and fill it in.)
-
-After a run, **`/post-run`** gets it in (Intervals.icu sync or a pasted
-screenshot), reads it against your ruleset, and logs it. At the end of a ~4-week
-block, **`/phase-retro`** synthesizes the trends.
 
 ## Bring your data — three tiers
 
