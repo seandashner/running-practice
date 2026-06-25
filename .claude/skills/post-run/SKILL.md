@@ -14,7 +14,8 @@ the catch-up path when there's more than one unlogged run.
 ## 1. Get the run in (whichever data tier the athlete uses)
 
 - **Tier 1 — Intervals.icu:** `npm run sync` (pulls + normalizes recent
-  activities and wellness).
+  activities and wellness), then `npm run weather` (no-op unless the athlete
+  opted into the weather join — annotates runs with dew point if so).
 - **Tier 0 — screenshot:** ask them to paste the run screenshot; read the visible
   fields via vision and persist each with
   `npm run add-activity -- --json '{"date":"YYYY-MM-DD","type":"run","source":"screenshot",…}'`.
@@ -52,8 +53,10 @@ Then the coaching read against `COACHING.md` + `ATHLETE.md`:
   on an easy day; remember the ceiling is **condition-dependent** — a few beats
   high in heat is weather, not indiscipline. Don't false-alarm.
 - **GAP trend (like-to-like):** compare GAP only across similar conditions and the
-  **same surface** (trail is its own bucket). A same-HR slowdown on a hot day is
-  weather, not lost fitness. Long-to-long, not long-to-short.
+  **same surface** (trail is its own bucket). Use `weather.dewPointF` for the
+  conditions metric when present (weather opt-in); otherwise judge from what the
+  athlete reports. A same-HR slowdown on a humid day is weather, not lost fitness.
+  Long-to-long, not long-to-short.
 - **Anything real** — load spike, HR drift, cadence shift — only if it's actually
   there.
 

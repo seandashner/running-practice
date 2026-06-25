@@ -1,20 +1,26 @@
 {
   "date": "2026-01-19",
+  "startTimeLocal": "2026-01-19T07:00:00",
   "type": "run",
   "source": "intervals",
-  "distanceKm": 6.1,
-  "movingTimeSec": 2392,
+  "distanceKm": 6.15,
+  "movingTimeSec": 2366,
   "avgHr": 137,
-  "maxHr": 152,
-  "paceSecPerKm": 392,
-  "gapSecPerKm": 380,
-  "cadenceSpm": 156,
+  "maxHr": 148,
+  "paceSecPerKm": 385,
+  "gapSecPerKm": 372,
+  "cadenceSpm": 158,
   "load": 36,
   "hrZoneTimesSec": [
-    359,
-    1913,
-    120,
+    355,
+    1893,
+    118,
     0,
     0
-  ]
+  ],
+  "weather": {
+    "dewPointF": 43,
+    "tempF": 50,
+    "source": "open-meteo"
+  }
 }

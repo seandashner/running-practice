@@ -41,6 +41,19 @@ AskUserQuestion where options are discrete.
 6. **Current fitness** — recent typical weekly hours and longest recent run, and
    (optional) a recent race/time-trial for a Riegel prediction. If they have
    data, offer to estimate these instead: see step 2.
+7. **Data-sharing choices (informed opt-in).** Walk through what, if anything,
+   leaves their machine — and let them choose each knowingly. Don't assume any of
+   it; declining is first-class and the product still works. Cover:
+   - **Weather join** — annotates runs with dew point (the heat-stress metric the
+     coaching read leans on). *Enabling it sends approximate coordinates + run
+     dates to Open-Meteo, a free third-party API.* If they opt in, ask for a
+     `lat,lon` (rounding is fine) and write `LOCATION=lat,lon` to `.env`. If they
+     decline, the read judges conditions from what they report — say so plainly.
+   - **Intervals.icu sync** (if they chose Tier 1) — reads their own account via a
+     key that stays local. Name it so it's a conscious choice, not a default.
+   - **The agent itself** — using Claude Code means runs/screenshots they share in
+     chat go to the Anthropic API. Worth stating once so the whole picture is honest.
+   Point them at the README `Privacy` section for the full enumeration.
 
 ## 2. Offer data-driven estimation (only if data exists)
 

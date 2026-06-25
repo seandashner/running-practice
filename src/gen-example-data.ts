@@ -87,9 +87,13 @@ function genExample(name: string, weeks: number): number {
       const paceSecPerKm = Math.round(basePace * fitnessFactor * paceMult);
       const gapSecPerKm = Math.round(paceSecPerKm * (0.97 + jitter(0.01))); // grade-adjusted
       const distanceKm = Math.round((durationSec / paceSecPerKm) * 100) / 100;
+      // Plausible winter-build dew point (these examples start in January). Present
+      // so the read can speak to conditions; not wired to slow the synthetic pace.
+      const dewPoint = Math.round(32 + w * 2 + jitter(8));
 
       const a: Activity = {
         date,
+        startTimeLocal: `${date}T07:00:00`,
         type: isLong ? "long run" : isQuality ? "workout" : "run",
         source: "intervals",
         distanceKm,
@@ -101,6 +105,10 @@ function genExample(name: string, weeks: number): number {
         cadenceSpm: Math.round((isQuality ? 166 : 156) + jitter(3)),
         load: Math.round((durationSec / 60) * (avgHr / ceiling) * (isQuality ? 1.3 : 0.95)),
         hrZoneTimesSec: zoneTimes(durationSec, isQuality, isLong),
+        // Synthetic conditions, as if the weather opt-in were enabled — so the
+        // examples demonstrate dew-point-aware reads. Real data only gets this
+        // if the athlete turns the weather join on (ADR-0007).
+        weather: { dewPointF: dewPoint, tempF: dewPoint + Math.round(10 + jitter(6)), source: "open-meteo" },
       };
       saveActivity(a, `ex${String(count).padStart(3, "0")}`, base);
       count++;

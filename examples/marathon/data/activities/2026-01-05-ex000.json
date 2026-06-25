@@ -1,5 +1,6 @@
 {
   "date": "2026-01-05",
+  "startTimeLocal": "2026-01-05T07:00:00",
   "type": "run",
   "source": "intervals",
   "distanceKm": 5.5,
@@ -8,7 +9,7 @@
   "maxHr": 152,
   "paceSecPerKm": 389,
   "gapSecPerKm": 376,
-  "cadenceSpm": 158,
+  "cadenceSpm": 154,
   "load": 32,
   "hrZoneTimesSec": [
     321,
@@ -16,5 +17,10 @@
     107,
     0,
     0
-  ]
+  ],
+  "weather": {
+    "dewPointF": 36,
+    "tempF": 45,
+    "source": "open-meteo"
+  }
 }

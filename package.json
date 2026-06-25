@@ -8,6 +8,7 @@
   "scripts": {
     "plan-gen": "tsx src/plan-gen.ts",
     "sync": "tsx src/sync.ts",
+    "weather": "tsx src/weather.ts",
     "add-activity": "tsx src/add-activity.ts",
     "gen-example": "tsx src/gen-example-data.ts",
     "typecheck": "tsc --noEmit",

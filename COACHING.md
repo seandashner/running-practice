@@ -113,7 +113,9 @@ These are principles. Each one leans on a named parameter from `ATHLETE.md`.
   trail, never folded into a road trend.
 - **Conditions metric.** Use **dew point** as the heat-stress metric — not
   temperature, not relative humidity. It's what actually compresses the easy
-  ceiling and slows pace at a given HR.
+  ceiling and slows pace at a given HR. (Dew point is on each run only if the
+  athlete enabled the opt-in weather join; without it, judge conditions from what
+  they report.)
 - **Surface-independent reads still count everything.** Training load and
   HR-discipline reads don't care about surface — a trail run counts fully there.
   Only the *pace* comparison is surface-specific.

@@ -12,6 +12,7 @@
 
 import { join } from "node:path";
 import {
+  activityFile,
   addDays,
   env,
   icuGet,
@@ -43,6 +44,7 @@ function toActivity(r: RawActivity): { activity: Activity; id: string } | null {
   if (!r.start_date_local || r.id == null) return null;
   const date = r.start_date_local.slice(0, 10);
   const a: Activity = { date, type: String(r.type ?? "run").toLowerCase(), source: "intervals" };
+  if (/T\d{2}:\d{2}/.test(r.start_date_local)) a.startTimeLocal = r.start_date_local;
 
   if (r.distance) a.distanceKm = round(r.distance / 1000, 3);
   if (r.moving_time) a.movingTimeSec = r.moving_time;
@@ -95,6 +97,10 @@ async function main(): Promise<void> {
   for (const r of raw) {
     const mapped = toActivity(r);
     if (!mapped) continue;
+    // Preserve any weather annotation a prior weather.ts run added.
+    const file = activityFile(mapped.activity, mapped.id);
+    const existing = readJson<Activity | null>(file, null);
+    if (existing?.weather) mapped.activity.weather = existing.weather;
     saveActivity(mapped.activity, mapped.id);
     byType[mapped.activity.type] = (byType[mapped.activity.type] ?? 0) + 1;
     written++;

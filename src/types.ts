@@ -18,6 +18,9 @@ export type ActivitySource =
 export interface Activity {
   /** ISO date (YYYY-MM-DD) the activity started, athlete-local. */
   date: string;
+  /** ISO datetime (YYYY-MM-DDTHH:MM:SS) athlete-local, when known — used to pick
+   * the run's hour for the weather join. Screenshots often won't have it. */
+  startTimeLocal?: string;
   /** Free-form sport/run type, e.g. "run", "long run", "workout", "race". */
   type: string;
   source: ActivitySource;
@@ -39,6 +42,15 @@ export interface Activity {
   load?: number;
   /** Average cadence, steps per minute. */
   cadenceSpm?: number;
+
+  /** Conditions at run time. Added by the OPT-IN weather join (src/weather.ts);
+   * absent unless the athlete enabled it at onboarding. Dew point is the
+   * heat-stress metric the coaching read uses. */
+  weather?: {
+    dewPointF?: number;
+    tempF?: number;
+    source?: "open-meteo";
+  };
 
   /** Anything the source exposed that we don't model yet. */
   notes?: string;

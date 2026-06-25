@@ -86,6 +86,27 @@ same regardless of source and degrades gracefully when a source has fewer fields
   Health, Garmin) behind the same `Activity` schema and normalize your own
   fractured history. The schema is the seam.
 
+Optionally, a **weather join** annotates each run with dew point (the heat-stress
+metric the coaching read uses). It's **opt-in** — `/onboard` offers it and
+explains the trade (see Privacy). Off, the read still works; it just judges
+conditions from what you tell it.
+
+## Privacy
+
+Local and bring-your-own-key — but a few things *can* leave your machine, and only
+when you choose them. `/onboard` walks you through these as informed opt-ins:
+
+- **Anthropic API** — using Claude Code as the agent means the runs and
+  screenshots you share in chat go to the Anthropic API. This is inherent to the
+  agent, not specific to this project.
+- **Intervals.icu** (only if you set it up) — reads *your own* account via an API
+  key that stays in your local `.env`.
+- **Open-Meteo** (only if you enable the weather join) — sends your approximate
+  coordinates and your run dates to a free third-party weather API.
+
+Your `ATHLETE.md`, `plan.yaml`, `data/`, and `log/` are gitignored — they never
+get committed, and nothing here uploads them anywhere.
+
 ## Zone methods
 
 Your zones come from a method *you* pick at onboarding — the ruleset doesn't
@@ -120,6 +141,7 @@ src/
   riegel.ts            Race-time prediction
   plan-gen.ts          The deterministic plan generator (CLI)
   sync.ts              Tier 1 — Intervals.icu → normalized Activity
+  weather.ts           Opt-in dew-point join (Open-Meteo); off unless enabled
   add-activity.ts      Tier 0 — screenshot / manual entry
   gen-example-data.ts  Synthetic data generator for the worked examples
 examples/              Worked examples: base build → 5k → marathon

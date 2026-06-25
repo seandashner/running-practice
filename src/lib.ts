@@ -67,14 +67,22 @@ export function saveActivity(a: Activity, id: string, base: string = ROOT): stri
   return file;
 }
 
-/** Load every stored Activity, oldest first. */
-export function loadActivities(base: string = ROOT): Activity[] {
+/** Load every stored Activity with its file path, oldest first. */
+export function loadActivityEntries(base: string = ROOT): { activity: Activity; file: string }[] {
   const dir = activitiesDir(base);
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((f) => f.endsWith(".json"))
     .sort()
-    .map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as Activity);
+    .map((f) => {
+      const file = join(dir, f);
+      return { activity: JSON.parse(readFileSync(file, "utf8")) as Activity, file };
+    });
+}
+
+/** Load every stored Activity, oldest first. */
+export function loadActivities(base: string = ROOT): Activity[] {
+  return loadActivityEntries(base).map((e) => e.activity);
 }
 
 // --- Dates ----------------------------------------------------------------
