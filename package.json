@@ -1,0 +1,24 @@
+{
+  "name": "running-practice",
+  "version": "0.1.0",
+  "private": false,
+  "license": "MIT",
+  "type": "module",
+  "description": "A forkable, agent-driven companion for building a running practice — aerobic base + consistent habit, with a goal race optional.",
+  "scripts": {
+    "plan-gen": "tsx src/plan-gen.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/*.test.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "yaml": "^2.4.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.0",
+    "@types/node": "^20.11.0"
+  }
+}

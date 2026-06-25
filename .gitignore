@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Personal — your living profile and generated plan never leave your machine.
+# (Examples ship their own ATHLETE.example.md / plan.yaml under examples/.)
+/ATHLETE.md
+/plan.yaml
+/journal.md
+/data/
+/.env
+/.env.*
+!/.env.example
+
+# Editor / OS
+.DS_Store
+*.log
+.idea/
+.vscode/
