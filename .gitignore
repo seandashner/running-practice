@@ -5,7 +5,7 @@ node_modules/
 # (Examples ship their own ATHLETE.example.md / plan.yaml under examples/.)
 /ATHLETE.md
 /plan.yaml
-/journal.md
+/log/
 /data/
 /.env
 /.env.*

@@ -61,11 +61,14 @@ npm run plan-gen -- --example marathon  # 21-week marathon build
 npm run plan-gen -- --inputs my-inputs.json --out plan.yaml
 ```
 
-Then open the repo in Claude Code and run **`/onboard`** (an intake skill, coming
-in the next build pass) — it asks what you're training for, your time budget,
-terrain, injury history, and zone method, then writes your `ATHLETE.md` and a
-seed `plan.yaml`. Until then, copy `ATHLETE.template.md` → `ATHLETE.md` and fill
-it in by hand.
+Then open the repo in Claude Code and run **`/onboard`** — it asks what you're
+training for, your time budget, terrain, injury history, and zone method, then
+writes your `ATHLETE.md` and a seed `plan.yaml` and proves the loop. (Prefer to
+do it by hand? Copy `ATHLETE.template.md` → `ATHLETE.md` and fill it in.)
+
+After a run, **`/post-run`** gets it in (Intervals.icu sync or a pasted
+screenshot), reads it against your ruleset, and logs it. At the end of a ~4-week
+block, **`/phase-retro`** synthesizes the trends.
 
 ## Bring your data — three tiers
 
@@ -108,15 +111,19 @@ hardcode one doctrine:
 ## Repo layout
 
 ```
+CLAUDE.md              Agent instructions — how this repo fits together
 COACHING.md            Universal coaching principles (read before every read)
 ATHLETE.template.md    Copy → ATHLETE.md (gitignored) for your parameters
 src/
-  types.ts             The normalized Activity schema + plan types
+  types.ts             The normalized Activity schema + plan/zone types
   zones.ts             MAF / Karvonen / %HRmax / LTHR derivation
   riegel.ts            Race-time prediction
   plan-gen.ts          The deterministic plan generator (CLI)
-examples/              Worked examples: base build → 5k → marathon (coming)
-skills/                /onboard, post-run, phase-retro (coming)
+  sync.ts              Tier 1 — Intervals.icu → normalized Activity
+  add-activity.ts      Tier 0 — screenshot / manual entry
+  gen-example-data.ts  Synthetic data generator for the worked examples
+examples/              Worked examples: base build → 5k → marathon
+.claude/skills/        /onboard, /post-run, /phase-retro
 ```
 
 ## License

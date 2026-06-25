@@ -1,0 +1,20 @@
+{
+  "date": "2026-01-25",
+  "type": "run",
+  "source": "intervals",
+  "distanceKm": 5.46,
+  "movingTimeSec": 2106,
+  "avgHr": 133,
+  "maxHr": 148,
+  "paceSecPerKm": 386,
+  "gapSecPerKm": 372,
+  "cadenceSpm": 159,
+  "load": 32,
+  "hrZoneTimesSec": [
+    316,
+    1685,
+    105,
+    0,
+    0
+  ]
+}

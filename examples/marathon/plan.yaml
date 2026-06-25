@@ -1,0 +1,728 @@
+meta:
+  generatedFrom: running-practice plan-gen
+  startDate: 2026-01-05
+  goalRace:
+    distanceKm: 42.195
+    date: 2026-06-07
+    label: Goal Marathon
+  weeks: 21
+  zoneMethod: lthr
+  easyCeilingHr: 143
+  weeklyTimeCapHours: 7
+  predictedRaceTimeSec: 14761
+  disclaimer: General training principles, not coaching or medical advice. Build your practice; listen to your body; see a professional for pain or health concerns.
+weeks:
+  - week: 1
+    phase: base
+    recovery: false
+    targetHours: 3.5
+    longRunMin: 70
+    runs:
+      - day: Mon
+        kind: easy
+        minutes: 35
+        note: Easy — keep HR under 143 bpm.
+      - day: Tue
+        kind: easy
+        minutes: 35
+        note: Easy — keep HR under 143 bpm.
+      - day: Wed
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Thu
+        kind: easy
+        minutes: 35
+        note: Easy — keep HR under 143 bpm.
+      - day: Fri
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Sat
+        kind: long
+        minutes: 70
+        note: Long run — easy, under 143 bpm.
+      - day: Sun
+        kind: easy
+        minutes: 35
+        note: Easy — keep HR under 143 bpm.
+  - week: 2
+    phase: base
+    recovery: false
+    targetHours: 3.8
+    longRunMin: 80
+    runs:
+      - day: Mon
+        kind: easy
+        minutes: 40
+        note: Easy — keep HR under 143 bpm.
+      - day: Tue
+        kind: easy
+        minutes: 35
+        note: Easy — keep HR under 143 bpm.
+      - day: Wed
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Thu
+        kind: easy
+        minutes: 35
+        note: Easy — keep HR under 143 bpm.
+      - day: Fri
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Sat
+        kind: long
+        minutes: 80
+        note: Long run — easy, under 143 bpm.
+      - day: Sun
+        kind: easy
+        minutes: 35
+        note: Easy — keep HR under 143 bpm.
+  - week: 3
+    phase: base
+    recovery: false
+    targetHours: 4.1
+    longRunMin: 85
+    runs:
+      - day: Mon
+        kind: easy
+        minutes: 40
+        note: Easy — keep HR under 143 bpm.
+      - day: Tue
+        kind: easy
+        minutes: 40
+        note: Easy — keep HR under 143 bpm.
+      - day: Wed
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Thu
+        kind: easy
+        minutes: 40
+        note: Easy — keep HR under 143 bpm.
+      - day: Fri
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Sat
+        kind: long
+        minutes: 85
+        note: Long run — easy, under 143 bpm.
+      - day: Sun
+        kind: easy
+        minutes: 40
+        note: Easy — keep HR under 143 bpm.
+  - week: 4
+    phase: base
+    recovery: true
+    targetHours: 2.9
+    longRunMin: 60
+    runs:
+      - day: Mon
+        kind: recovery
+        minutes: 25
+        note: Easy — keep HR under 143 bpm.
+      - day: Tue
+        kind: recovery
+        minutes: 30
+        note: Easy — keep HR under 143 bpm.
+      - day: Wed
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Thu
+        kind: recovery
+        minutes: 30
+        note: Easy — keep HR under 143 bpm.
+      - day: Fri
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Sat
+        kind: long
+        minutes: 60
+        note: Long run — easy, under 143 bpm.
+      - day: Sun
+        kind: recovery
+        minutes: 30
+        note: Easy — keep HR under 143 bpm.
+  - week: 5
+    phase: base
+    recovery: false
+    targetHours: 4.4
+    longRunMin: 95
+    runs:
+      - day: Mon
+        kind: easy
+        minutes: 35
+        note: Easy — keep HR under 143 bpm.
+      - day: Tue
+        kind: easy
+        minutes: 45
+        note: Easy — keep HR under 143 bpm.
+      - day: Wed
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Thu
+        kind: easy
+        minutes: 45
+        note: Easy — keep HR under 143 bpm.
+      - day: Fri
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Sat
+        kind: long
+        minutes: 95
+        note: Long run — easy, under 143 bpm.
+      - day: Sun
+        kind: easy
+        minutes: 45
+        note: Easy — keep HR under 143 bpm.
+  - week: 6
+    phase: base
+    recovery: false
+    targetHours: 4.8
+    longRunMin: 100
+    runs:
+      - day: Mon
+        kind: easy
+        minutes: 50
+        note: Easy — keep HR under 143 bpm.
+      - day: Tue
+        kind: easy
+        minutes: 45
+        note: Easy — keep HR under 143 bpm.
+      - day: Wed
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Thu
+        kind: easy
+        minutes: 45
+        note: Easy — keep HR under 143 bpm.
+      - day: Fri
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Sat
+        kind: long
+        minutes: 100
+        note: Long run — easy, under 143 bpm.
+      - day: Sun
+        kind: easy
+        minutes: 45
+        note: Easy — keep HR under 143 bpm.
+  - week: 7
+    phase: base
+    recovery: false
+    targetHours: 5.2
+    longRunMin: 110
+    runs:
+      - day: Mon
+        kind: easy
+        minutes: 50
+        note: Easy — keep HR under 143 bpm.
+      - day: Tue
+        kind: easy
+        minutes: 50
+        note: Easy — keep HR under 143 bpm.
+      - day: Wed
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Thu
+        kind: easy
+        minutes: 50
+        note: Easy — keep HR under 143 bpm.
+      - day: Fri
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Sat
+        kind: long
+        minutes: 110
+        note: Long run — easy, under 143 bpm.
+      - day: Sun
+        kind: easy
+        minutes: 50
+        note: Easy — keep HR under 143 bpm.
+  - week: 8
+    phase: base
+    recovery: true
+    targetHours: 3.8
+    longRunMin: 75
+    runs:
+      - day: Mon
+        kind: recovery
+        minutes: 30
+        note: Easy — keep HR under 143 bpm.
+      - day: Tue
+        kind: recovery
+        minutes: 40
+        note: Easy — keep HR under 143 bpm.
+      - day: Wed
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Thu
+        kind: recovery
+        minutes: 40
+        note: Easy — keep HR under 143 bpm.
+      - day: Fri
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Sat
+        kind: long
+        minutes: 75
+        note: Long run — easy, under 143 bpm.
+      - day: Sun
+        kind: recovery
+        minutes: 40
+        note: Easy — keep HR under 143 bpm.
+  - week: 9
+    phase: build
+    recovery: false
+    targetHours: 5.7
+    longRunMin: 120
+    runs:
+      - day: Mon
+        kind: easy
+        minutes: 55
+        note: Easy — keep HR under 143 bpm.
+      - day: Tue
+        kind: easy
+        minutes: 55
+        note: Easy — keep HR under 143 bpm.
+      - day: Wed
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Thu
+        kind: quality
+        minutes: 55
+        note: Steady / light tempo by effort.
+      - day: Fri
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Sat
+        kind: long
+        minutes: 120
+        note: Long run — easy, under 143 bpm.
+      - day: Sun
+        kind: easy
+        minutes: 55
+        note: Easy — keep HR under 143 bpm.
+  - week: 10
+    phase: build
+    recovery: false
+    targetHours: 6.3
+    longRunMin: 125
+    runs:
+      - day: Mon
+        kind: easy
+        minutes: 55
+        note: Easy — keep HR under 143 bpm.
+      - day: Tue
+        kind: easy
+        minutes: 65
+        note: Easy — keep HR under 143 bpm.
+      - day: Wed
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Thu
+        kind: quality
+        minutes: 65
+        note: Steady / light tempo by effort.
+      - day: Fri
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Sat
+        kind: long
+        minutes: 125
+        note: Long run — easy, under 143 bpm.
+      - day: Sun
+        kind: easy
+        minutes: 65
+        note: Easy — keep HR under 143 bpm.
+  - week: 11
+    phase: build
+    recovery: false
+    targetHours: 6.9
+    longRunMin: 135
+    runs:
+      - day: Mon
+        kind: easy
+        minutes: 70
+        note: Easy — keep HR under 143 bpm.
+      - day: Tue
+        kind: easy
+        minutes: 70
+        note: Easy — keep HR under 143 bpm.
+      - day: Wed
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Thu
+        kind: quality
+        minutes: 70
+        note: Steady / light tempo by effort.
+      - day: Fri
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Sat
+        kind: long
+        minutes: 135
+        note: Long run — easy, under 143 bpm.
+      - day: Sun
+        kind: easy
+        minutes: 70
+        note: Easy — keep HR under 143 bpm.
+  - week: 12
+    phase: build
+    recovery: true
+    targetHours: 5
+    longRunMin: 95
+    runs:
+      - day: Mon
+        kind: recovery
+        minutes: 55
+        note: Easy — keep HR under 143 bpm.
+      - day: Tue
+        kind: recovery
+        minutes: 50
+        note: Easy — keep HR under 143 bpm.
+      - day: Wed
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Thu
+        kind: recovery
+        minutes: 50
+        note: Easy — keep HR under 143 bpm.
+      - day: Fri
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Sat
+        kind: long
+        minutes: 95
+        note: Long run — easy, under 143 bpm.
+      - day: Sun
+        kind: recovery
+        minutes: 50
+        note: Easy — keep HR under 143 bpm.
+  - week: 13
+    phase: build
+    recovery: false
+    targetHours: 7
+    longRunMin: 140
+    runs:
+      - day: Mon
+        kind: easy
+        minutes: 70
+        note: Easy — keep HR under 143 bpm.
+      - day: Tue
+        kind: easy
+        minutes: 70
+        note: Easy — keep HR under 143 bpm.
+      - day: Wed
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Thu
+        kind: quality
+        minutes: 70
+        note: Steady / light tempo by effort.
+      - day: Fri
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Sat
+        kind: long
+        minutes: 140
+        note: Long run — easy, under 143 bpm.
+      - day: Sun
+        kind: easy
+        minutes: 70
+        note: Easy — keep HR under 143 bpm.
+  - week: 14
+    phase: build
+    recovery: false
+    targetHours: 7
+    longRunMin: 150
+    runs:
+      - day: Mon
+        kind: easy
+        minutes: 60
+        note: Easy — keep HR under 143 bpm.
+      - day: Tue
+        kind: easy
+        minutes: 70
+        note: Easy — keep HR under 143 bpm.
+      - day: Wed
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Thu
+        kind: quality
+        minutes: 70
+        note: Steady / light tempo by effort.
+      - day: Fri
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Sat
+        kind: long
+        minutes: 150
+        note: Long run — easy, under 143 bpm. Walk breaks fine — it's time on feet, not a test.
+      - day: Sun
+        kind: easy
+        minutes: 70
+        note: Easy — keep HR under 143 bpm.
+  - week: 15
+    phase: build
+    recovery: false
+    targetHours: 7
+    longRunMin: 160
+    runs:
+      - day: Mon
+        kind: easy
+        minutes: 65
+        note: Easy — keep HR under 143 bpm.
+      - day: Tue
+        kind: easy
+        minutes: 65
+        note: Easy — keep HR under 143 bpm.
+      - day: Wed
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Thu
+        kind: quality
+        minutes: 65
+        note: Steady / light tempo by effort.
+      - day: Fri
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Sat
+        kind: long
+        minutes: 160
+        note: Long run — easy, under 143 bpm. Walk breaks fine — it's time on feet, not a test.
+      - day: Sun
+        kind: easy
+        minutes: 65
+        note: Easy — keep HR under 143 bpm.
+  - week: 16
+    phase: peak
+    recovery: true
+    targetHours: 5
+    longRunMin: 105
+    runs:
+      - day: Mon
+        kind: recovery
+        minutes: 45
+        note: Easy — keep HR under 143 bpm.
+      - day: Tue
+        kind: recovery
+        minutes: 50
+        note: Easy — keep HR under 143 bpm.
+      - day: Wed
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Thu
+        kind: recovery
+        minutes: 50
+        note: Easy — keep HR under 143 bpm.
+      - day: Fri
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Sat
+        kind: long
+        minutes: 105
+        note: Long run — easy, under 143 bpm.
+      - day: Sun
+        kind: recovery
+        minutes: 50
+        note: Easy — keep HR under 143 bpm.
+  - week: 17
+    phase: peak
+    recovery: false
+    targetHours: 7
+    longRunMin: 165
+    runs:
+      - day: Mon
+        kind: easy
+        minutes: 60
+        note: Easy — keep HR under 143 bpm.
+      - day: Tue
+        kind: easy
+        minutes: 65
+        note: Easy — keep HR under 143 bpm.
+      - day: Wed
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Thu
+        kind: quality
+        minutes: 65
+        note: Goal-pace segments — rehearse race rhythm and restraint.
+      - day: Fri
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Sat
+        kind: long
+        minutes: 165
+        note: Long run — easy, under 143 bpm. Walk breaks fine — it's time on feet, not a test.
+      - day: Sun
+        kind: easy
+        minutes: 65
+        note: Easy — keep HR under 143 bpm.
+  - week: 18
+    phase: peak
+    recovery: false
+    targetHours: 7
+    longRunMin: 175
+    runs:
+      - day: Mon
+        kind: easy
+        minutes: 65
+        note: Easy — keep HR under 143 bpm.
+      - day: Tue
+        kind: easy
+        minutes: 60
+        note: Easy — keep HR under 143 bpm.
+      - day: Wed
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Thu
+        kind: quality
+        minutes: 60
+        note: Goal-pace segments — rehearse race rhythm and restraint.
+      - day: Fri
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Sat
+        kind: long
+        minutes: 175
+        note: Long run — easy, under 143 bpm. Walk breaks fine — it's time on feet, not a test.
+      - day: Sun
+        kind: easy
+        minutes: 60
+        note: Easy — keep HR under 143 bpm.
+  - week: 19
+    phase: taper
+    recovery: false
+    targetHours: 4.9
+    longRunMin: 105
+    runs:
+      - day: Mon
+        kind: easy
+        minutes: 40
+        note: Easy — keep HR under 143 bpm.
+      - day: Tue
+        kind: easy
+        minutes: 50
+        note: Easy — keep HR under 143 bpm.
+      - day: Wed
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Thu
+        kind: easy
+        minutes: 50
+        note: Easy — keep HR under 143 bpm.
+      - day: Fri
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Sat
+        kind: long
+        minutes: 105
+        note: Long run — easy, under 143 bpm.
+      - day: Sun
+        kind: easy
+        minutes: 50
+        note: Easy — keep HR under 143 bpm.
+  - week: 20
+    phase: taper
+    recovery: false
+    targetHours: 3.8
+    longRunMin: 80
+    runs:
+      - day: Mon
+        kind: easy
+        minutes: 30
+        note: Easy — keep HR under 143 bpm.
+      - day: Tue
+        kind: easy
+        minutes: 40
+        note: Easy — keep HR under 143 bpm.
+      - day: Wed
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Thu
+        kind: easy
+        minutes: 40
+        note: Easy — keep HR under 143 bpm.
+      - day: Fri
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Sat
+        kind: long
+        minutes: 80
+        note: Long run — easy, under 143 bpm.
+      - day: Sun
+        kind: easy
+        minutes: 40
+        note: Easy — keep HR under 143 bpm.
+  - week: 21
+    phase: taper
+    recovery: false
+    targetHours: 2.8
+    longRunMin: 60
+    runs:
+      - day: Mon
+        kind: easy
+        minutes: 20
+        note: Easy — keep HR under 143 bpm.
+      - day: Tue
+        kind: easy
+        minutes: 30
+        note: Easy — keep HR under 143 bpm.
+      - day: Wed
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Thu
+        kind: easy
+        minutes: 30
+        note: Easy — keep HR under 143 bpm.
+      - day: Fri
+        kind: rest
+        minutes: 0
+        note: Rest.
+      - day: Sat
+        kind: long
+        minutes: 60
+        note: Long run — easy, under 143 bpm.
+      - day: Sun
+        kind: easy
+        minutes: 30
+        note: Easy — keep HR under 143 bpm.
