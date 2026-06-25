@@ -60,8 +60,13 @@ but is never required for a usable plan.
 
 ## Quick start
 
+**Start by making it yours.** Click **Use this template** at the top of the repo
+(or fork it) to create your own copy — that's where your customizations live and
+where your divergence is backed up. This is a starter to take and diverge from,
+not a service to depend on. Then clone *your* copy:
+
 ```bash
-git clone https://github.com/<you>/running-practice && cd running-practice
+git clone https://github.com/<your-username>/running-practice && cd running-practice
 npm install
 ```
 
@@ -157,6 +162,19 @@ hardcode one doctrine:
 - Not a medical, PT, or injury-diagnosis tool.
 - Not dependent on model quality for a safe plan — the deterministic floor
   guarantees that.
+
+## Make it yours
+
+This is a starter to **diverge from**, not a service to depend on. Use the
+template (or fork), then make it your own: rewrite `COACHING.md` toward your own
+philosophy, register a new zone method, wire a data source behind the `Activity`
+seam, tweak the skills. Your copy is yours — `ATHLETE.md`, `plan.yaml`, `data/`,
+and `log/` stay gitignored and local, so your copy tracks your *customizations*,
+never your personal data.
+
+Improvements to the **harness** that would help everyone — a new zone method, a
+source adapter, a bug fix — are welcome back as pull requests. Your coaching
+content and your training data are yours, and aren't expected upstream.
 
 ## Repo layout
 
