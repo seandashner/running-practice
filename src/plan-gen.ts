@@ -1,79 +1,97 @@
-// Deterministic plan generator — the *floor* (ADR-0003).
+// Deterministic plan generator — the *floor*.
 //
 // Builds a periodized skeleton from the athlete's inputs using only public
 // math: Riegel race prediction, the chosen zone method, and generic
 // periodization (base/build/peak/taper, a recovery week every ~4th, ≤10%/week
 // volume ramp, ≥2-week taper, a hard time cap, ≥1 rest day/week). No named
 // program's schedule, no copyrighted table. A weak or non-Claude model cannot
-// author junk on top of this — the agent only personalizes and explains.
+// author junk on top of this — the agent only personalizes and explains, and its
+// personalizations live in the plan's `overrides` block, preserved across regen.
+//
+// The tunable knobs live in a PeriodizationProfile (DEFAULT_PERIODIZATION here);
+// a fork can pass a different one without touching the generator.
 //
 // Run it:
 //   npm run plan-gen -- --example marathon            # print YAML to stdout
 //   npm run plan-gen -- --example base --out plan.yaml
 //   npm run plan-gen -- --inputs my-inputs.json --out plan.yaml
 
-import { stringify } from "yaml";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { parse, stringify } from "yaml";
 import type {
   Plan,
   PlanInputs,
   PlanWeek,
   PlannedRun,
+  PeriodizationProfile,
   Phase,
   RunKind,
 } from "./types.ts";
 import { deriveZones } from "./zones.ts";
-import { predictTimeSec, formatDuration } from "./riegel.ts";
+import { predictTimeSec } from "./riegel.ts";
+import { CliError, getFlag, parseJson, runAsScript } from "./cli.ts";
+import { daysBetween, fmtDuration } from "./lib.ts";
 
 const DISCLAIMER =
   "General training principles, not coaching or medical advice. " +
   "Build your practice; listen to your body; see a professional for pain or health concerns.";
 
-// Days of the week, Monday-first. Long run always lands on Saturday.
+// Days of the week, Monday-first.
 const WEEK_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
-const LONG_DAY = "Sat";
 
-/** Which days run, by running-days-per-week. ≥1 rest day is always preserved. */
-const RUN_DAY_PATTERN: Record<number, string[]> = {
-  2: ["Thu", "Sat"],
-  3: ["Tue", "Thu", "Sat"],
-  4: ["Tue", "Thu", "Sat", "Sun"],
-  5: ["Mon", "Tue", "Thu", "Sat", "Sun"],
-  6: ["Mon", "Tue", "Wed", "Thu", "Sat", "Sun"],
+/** The built-in periodization. Reproduces the generator's default behavior exactly. */
+export const DEFAULT_PERIODIZATION: PeriodizationProfile = {
+  rampBase: 1.08,
+  rampBuild: 1.1,
+  recoveryEvery: 4,
+  recoveryFactor: 0.72,
+  runDayPatterns: {
+    2: ["Thu", "Sat"],
+    3: ["Tue", "Thu", "Sat"],
+    4: ["Tue", "Thu", "Sat", "Sun"],
+    5: ["Mon", "Tue", "Thu", "Sat", "Sun"],
+    6: ["Mon", "Tue", "Wed", "Thu", "Sat", "Sun"],
+  },
+  longDay: "Sat",
+  longRunGrowthPerWeekMin: 8,
+  longRunCap: { marathon: 180, half: 120, short: 90 },
 };
 
 // ---------------------------------------------------------------------------
 // The generator (pure)
 // ---------------------------------------------------------------------------
 
-export function generatePlan(inputs: PlanInputs): Plan {
+export function generatePlan(inputs: PlanInputs, profile: PeriodizationProfile = DEFAULT_PERIODIZATION): Plan {
   const zones = deriveZones(inputs.zones);
   const easyCeiling = zones.easyCeilingHr;
 
   const weeks = totalWeeks(inputs);
   const phases = allocatePhases(weeks, !!inputs.goalRace);
 
-  const runDays = RUN_DAY_PATTERN[clamp(Math.round(inputs.daysPerWeek), 2, 6)]!;
-  const otherDays = runDays.filter((d) => d !== LONG_DAY);
+  const runDays = profile.runDayPatterns[clamp(Math.round(inputs.daysPerWeek), 2, 6)]!;
+  const otherDays = runDays.filter((d) => d !== profile.longDay);
 
   const startMin = Math.round(inputs.currentWeeklyHours * 60);
   const capMin = Math.round(inputs.weeklyTimeCapHours * 60);
-  const absLongCap = longRunCapMin(inputs);
+  const absLongCap = longRunCapMin(inputs, profile);
 
-  // First pass: weekly total minutes, with ramp + recovery + taper.
-  const weeklyMin = buildVolumeRamp(weeks, phases, startMin, capMin);
+  const weeklyMin = buildVolumeRamp(weeks, phases, startMin, capMin, profile);
 
   const planWeeks: PlanWeek[] = [];
   let trainingWeeksElapsed = 0; // counts non-recovery, non-taper weeks for long-run growth
 
   for (let i = 0; i < weeks; i++) {
     const phase = phases[i]!;
-    const recovery = phase !== "taper" && (i + 1) % 4 === 0;
+    const recovery = isRecoveryWeek(i, phase, profile);
     if (!recovery && phase !== "taper") trainingWeeksElapsed++;
 
     const total = weeklyMin[i]!;
     let longMin = round5(
-      Math.min(absLongCap, inputs.currentLongRunMin + (trainingWeeksElapsed - 1) * 8, total * 0.5),
+      Math.min(
+        absLongCap,
+        inputs.currentLongRunMin + (trainingWeeksElapsed - 1) * profile.longRunGrowthPerWeekMin,
+        total * 0.5,
+      ),
     );
     longMin = Math.max(longMin, Math.min(inputs.currentLongRunMin, total)); // never below where they started
     if (recovery || phase === "taper") longMin = round5(longMin * 0.7);
@@ -84,6 +102,7 @@ export function generatePlan(inputs: PlanInputs): Plan {
       longMin,
       runDays,
       otherDays,
+      longDay: profile.longDay,
       phase,
       recovery,
       easyCeiling,
@@ -126,6 +145,10 @@ export function generatePlan(inputs: PlanInputs): Plan {
   };
 }
 
+function isRecoveryWeek(i: number, phase: Phase, profile: PeriodizationProfile): boolean {
+  return phase !== "taper" && (i + 1) % profile.recoveryEvery === 0;
+}
+
 // ---------------------------------------------------------------------------
 // Periodization helpers
 // ---------------------------------------------------------------------------
@@ -157,10 +180,16 @@ function allocatePhases(weeks: number, hasRace: boolean): Phase[] {
 
 /**
  * Weekly total minutes: first week at the athlete's current volume, then
- * ≤10%/week ramp toward the cap, a ~28% drop on every 4th (recovery) week, and
- * a progressive taper off the peak. Never exceeds the hard cap.
+ * ≤10%/week ramp toward the cap, a ~28% drop on every recovery week, and a
+ * progressive taper off the peak. Never exceeds the hard cap.
  */
-function buildVolumeRamp(weeks: number, phases: Phase[], startMin: number, capMin: number): number[] {
+function buildVolumeRamp(
+  weeks: number,
+  phases: Phase[],
+  startMin: number,
+  capMin: number,
+  profile: PeriodizationProfile,
+): number[] {
   const out: number[] = [];
   let prevBuild = startMin; // last non-recovery build volume
   let peakMin = startMin;
@@ -169,7 +198,7 @@ function buildVolumeRamp(weeks: number, phases: Phase[], startMin: number, capMi
 
   for (let i = 0; i < weeks; i++) {
     const phase = phases[i]!;
-    const recovery = phase !== "taper" && (i + 1) % 4 === 0;
+    const recovery = isRecoveryWeek(i, phase, profile);
 
     let t: number;
     if (phase === "taper") {
@@ -177,12 +206,12 @@ function buildVolumeRamp(weeks: number, phases: Phase[], startMin: number, capMi
       t = round5(peakMin * (factors[taperIndex] ?? factors[factors.length - 1]!));
       taperIndex++;
     } else if (recovery) {
-      t = round5(prevBuild * 0.72);
+      t = round5(prevBuild * profile.recoveryFactor);
     } else if (i === 0) {
       t = round5(Math.min(startMin, capMin));
       prevBuild = t;
     } else {
-      const ramp = phase === "base" ? 1.08 : 1.1;
+      const ramp = phase === "base" ? profile.rampBase : profile.rampBuild;
       t = round5(Math.min(capMin, prevBuild * ramp));
       prevBuild = t;
     }
@@ -199,11 +228,11 @@ function taperFactors(n: number): number[] {
   return [0.7, 0.55, 0.4];
 }
 
-function longRunCapMin(inputs: PlanInputs): number {
+function longRunCapMin(inputs: PlanInputs, profile: PeriodizationProfile): number {
   const d = inputs.goalRace?.distanceKm ?? 0;
-  if (d > 25) return 180; // marathon — time on feet, walk breaks fine
-  if (d > 12) return 120; // half
-  if (d > 0) return 90; // 5k / 10k
+  if (d > 25) return profile.longRunCap.marathon; // time on feet, walk breaks fine
+  if (d > 12) return profile.longRunCap.half;
+  if (d > 0) return profile.longRunCap.short; // 5k / 10k
   return Math.min(120, Math.round(inputs.weeklyTimeCapHours * 60 * 0.5)); // rolling base
 }
 
@@ -216,12 +245,13 @@ function distributeWeek(args: {
   longMin: number;
   runDays: string[];
   otherDays: string[];
+  longDay: string;
   phase: Phase;
   recovery: boolean;
   easyCeiling: number;
   goalDistanceKm: number | null;
 }): PlannedRun[] {
-  const { total, longMin, runDays, otherDays, phase, recovery, easyCeiling, goalDistanceKm } = args;
+  const { total, longMin, runDays, otherDays, longDay, phase, recovery, easyCeiling, goalDistanceKm } = args;
 
   const remaining = Math.max(0, total - longMin);
   const per = otherDays.length > 0 ? round5(remaining / otherDays.length) : 0;
@@ -243,24 +273,14 @@ function distributeWeek(args: {
 
   const runs: PlannedRun[] = [];
   for (const day of WEEK_DAYS) {
-    if (day === LONG_DAY) {
-      runs.push({
-        day,
-        kind: "long",
-        minutes: longMin,
-        note: longRunNote(longMin, easyCeiling),
-      });
+    if (day === longDay) {
+      runs.push({ day, kind: "long", minutes: longMin, note: longRunNote(longMin, easyCeiling) });
     } else if (runDays.includes(day)) {
       const min = easyRuns[day] ?? 0;
       if (day === qualityDay) {
         runs.push({ day, kind: "quality", minutes: min, note: qualityNote(phase, goalDistanceKm) });
       } else {
-        runs.push({
-          day,
-          kind: easyKind,
-          minutes: min,
-          note: `Easy — keep HR under ${easyCeiling} bpm.`,
-        });
+        runs.push({ day, kind: easyKind, minutes: min, note: `Easy — keep HR under ${easyCeiling} bpm.` });
       }
     } else {
       runs.push({ day, kind: "rest", minutes: 0, note: "Rest." });
@@ -292,7 +312,7 @@ function qualityNote(phase: Phase, d: number | null): string {
 }
 
 // ---------------------------------------------------------------------------
-// Small numeric / date helpers
+// Small numeric helpers
 // ---------------------------------------------------------------------------
 
 function round5(n: number): number {
@@ -300,11 +320,6 @@ function round5(n: number): number {
 }
 function clamp(n: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, n));
-}
-function daysBetween(aIso: string, bIso: string): number {
-  const a = Date.parse(`${aIso}T12:00:00Z`);
-  const b = Date.parse(`${bIso}T12:00:00Z`);
-  return Math.round((b - a) / 86_400_000);
 }
 
 // ---------------------------------------------------------------------------
@@ -348,57 +363,59 @@ export const EXAMPLES: Record<string, PlanInputs> = {
 // CLI
 // ---------------------------------------------------------------------------
 
-function parseArgs(argv: string[]): { example?: string; inputs?: string; out?: string } {
-  const out: { example?: string; inputs?: string; out?: string } = {};
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a === "--example") out.example = argv[++i];
-    else if (a === "--inputs") out.inputs = argv[++i];
-    else if (a === "--out") out.out = argv[++i];
-  }
-  return out;
+function isPlanInputs(v: unknown): v is PlanInputs {
+  return !!v && typeof v === "object" && "zones" in v && "startDate" in v;
 }
 
 function main(): void {
-  const args = parseArgs(process.argv.slice(2));
+  const argv = process.argv.slice(2);
+  const exampleName = getFlag(argv, "--example");
+  const inputsPath = getFlag(argv, "--inputs");
+  const outPath = getFlag(argv, "--out");
 
   let inputs: PlanInputs;
-  if (args.inputs) {
-    inputs = JSON.parse(readFileSync(args.inputs, "utf8")) as PlanInputs;
-  } else if (args.example) {
-    const ex = EXAMPLES[args.example];
+  if (inputsPath) {
+    inputs = parseJson<PlanInputs>(readFileSync(inputsPath, "utf8"), inputsPath, isPlanInputs);
+  } else if (exampleName) {
+    const ex = EXAMPLES[exampleName];
     if (!ex) {
-      console.error(`Unknown example "${args.example}". Options: ${Object.keys(EXAMPLES).join(", ")}`);
-      process.exit(1);
+      throw new CliError(`Unknown example "${exampleName}". Options: ${Object.keys(EXAMPLES).join(", ")}`);
     }
     inputs = ex;
   } else {
-    console.error(
+    throw new CliError(
       [
         "Usage:",
         "  plan-gen --example <base|5k|marathon> [--out plan.yaml]",
         "  plan-gen --inputs <inputs.json> [--out plan.yaml]",
       ].join("\n"),
     );
-    process.exit(1);
-    return;
   }
 
   const plan = generatePlan(inputs);
+
+  // Preserve any agent/athlete overrides already in the target file (floor/ceiling contract).
+  let preserved = 0;
+  if (outPath && existsSync(outPath)) {
+    const prev = parse(readFileSync(outPath, "utf8")) as Plan | undefined;
+    if (prev?.overrides?.length) {
+      plan.overrides = prev.overrides;
+      preserved = prev.overrides.length;
+    }
+  }
+
   const yaml = stringify(plan, { lineWidth: 0 });
 
-  if (args.out) {
-    writeFileSync(args.out, yaml);
+  if (outPath) {
+    writeFileSync(outPath, yaml);
     const r = plan.meta.predictedRaceTimeSec
-      ? ` · Riegel race prediction ${formatDuration(plan.meta.predictedRaceTimeSec)}`
+      ? ` · Riegel race prediction ${fmtDuration(plan.meta.predictedRaceTimeSec)}`
       : "";
-    console.error(`Wrote ${args.out} — ${plan.weeks.length} weeks${r}.`);
+    const o = preserved ? ` · preserved ${preserved} override(s)` : "";
+    console.error(`Wrote ${outPath} — ${plan.weeks.length} weeks${r}${o}.`);
   } else {
     process.stdout.write(yaml);
   }
 }
 
-// Run as a script (not when imported).
-if (import.meta.url === `file://${process.argv[1]}`) {
-  main();
-}
+runAsScript(import.meta.url, main);

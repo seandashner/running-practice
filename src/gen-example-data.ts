@@ -1,20 +1,21 @@
 // Generate synthetic Activity data for a worked example.
 //
 // Deterministic (seeded — no Math.random), so the committed example data is
-// stable and reproducible. It walks the first N weeks of the example's
-// generated plan and emits a plausible `Activity` per planned run: easy runs sit
-// just under the easy ceiling, GAP improves gently week over week (the aerobic
-// response), quality runs carry more load. The data is synthetic; the examples
-// are the teaching core (see ADR-0005).
+// stable and reproducible. It walks the first N weeks of the example's generated
+// plan and emits a plausible `Activity` per planned run: easy runs sit just under
+// the easy ceiling, GAP improves gently week over week (the aerobic response),
+// quality runs carry more load. The data is synthetic; the examples are the
+// teaching core.
 //
 //   npm run gen-example -- --example marathon --weeks 3
 //   npm run gen-example -- --all          # regenerate all three examples
 
+import { existsSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { rmSync } from "node:fs";
 import { generatePlan, EXAMPLES } from "./plan-gen.ts";
 import { deriveZones } from "./zones.ts";
-import { addDays, saveActivity } from "./lib.ts";
+import { addDays, activitiesDir, saveActivity } from "./lib.ts";
+import { CliError, getFlag, hasFlag, runAsScript } from "./cli.ts";
 import type { Activity, PlanInputs } from "./types.ts";
 
 const WEEK_DAY_OFFSET: Record<string, number> = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
@@ -39,7 +40,6 @@ function seedFrom(name: string): number {
 
 /** A plausible base easy pace (sec/km) for the example's starting fitness. */
 function basePaceSecPerKm(inputs: PlanInputs): number {
-  // Fitter examples (more current volume / a recent effort) start faster.
   if (inputs.recentEffort) {
     return Math.round((inputs.recentEffort.timeSec / inputs.recentEffort.distanceKm) * 1.18);
   }
@@ -48,10 +48,15 @@ function basePaceSecPerKm(inputs: PlanInputs): number {
 
 function genExample(name: string, weeks: number): number {
   const inputs = EXAMPLES[name];
-  if (!inputs) throw new Error(`Unknown example "${name}".`);
+  if (!inputs) throw new CliError(`Unknown example "${name}". Options: ${Object.keys(EXAMPLES).join(", ")}`);
 
   const base = join(process.cwd(), "examples", name);
-  rmSync(join(base, "data", "activities"), { recursive: true, force: true });
+  const dir = activitiesDir(base);
+  if (existsSync(dir)) {
+    const existing = readdirSync(dir).filter((f) => f.endsWith(".json")).length;
+    if (existing) console.log(`  ${name}: removing ${existing} existing example activity file(s) before regenerating`);
+    rmSync(dir, { recursive: true, force: true });
+  }
 
   const plan = generatePlan(inputs);
   const zones = deriveZones(inputs.zones);
@@ -107,10 +112,10 @@ function genExample(name: string, weeks: number): number {
         hrZoneTimesSec: zoneTimes(durationSec, isQuality, isLong),
         // Synthetic conditions, as if the weather opt-in were enabled — so the
         // examples demonstrate dew-point-aware reads. Real data only gets this
-        // if the athlete turns the weather join on (ADR-0007).
+        // if the athlete turns the weather join on.
         weather: { dewPointF: dewPoint, tempF: dewPoint + Math.round(10 + jitter(6)), source: "open-meteo" },
       };
-      saveActivity(a, `ex${String(count).padStart(3, "0")}`, base);
+      saveActivity(a, base);
       count++;
     }
   }
@@ -126,26 +131,24 @@ function zoneTimes(durationSec: number, isQuality: boolean, isLong: boolean): nu
       ? [0.1, 0.82, 0.08, 0, 0]
       : [0.15, 0.8, 0.05, 0, 0];
   const t = frac.map((f) => Math.round(f * durationSec));
-  // fix rounding drift onto the dominant bin
   const drift = durationSec - t.reduce((s, x) => s + x, 0);
   const dom = isQuality ? 3 : 1;
   t[dom] = (t[dom] ?? 0) + drift;
   return t;
 }
 
-function argValue(flag: string): string | undefined {
-  const i = process.argv.indexOf(flag);
-  return i >= 0 ? process.argv[i + 1] : undefined;
-}
-
-const weeks = Number(argValue("--weeks") ?? 3);
-if (process.argv.includes("--all")) {
-  for (const name of Object.keys(EXAMPLES)) genExample(name, weeks);
-} else {
-  const name = argValue("--example");
+function main(): void {
+  const weeks = Number(getFlag(process.argv.slice(2), "--weeks") ?? 3);
+  if (hasFlag(process.argv, "--all")) {
+    for (const name of Object.keys(EXAMPLES)) genExample(name, weeks);
+    return;
+  }
+  const name = getFlag(process.argv.slice(2), "--example");
   if (!name) {
-    console.error("Usage: gen-example --example <base|5k|marathon> [--weeks N]  |  gen-example --all");
-    process.exit(1);
+    throw new CliError("Usage: gen-example --example <base|5k|marathon> [--weeks N]  |  gen-example --all");
   }
   genExample(name, weeks);
 }
+
+export { genExample };
+runAsScript(import.meta.url, main);

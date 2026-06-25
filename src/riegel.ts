@@ -29,16 +29,3 @@ export function predictPaceSecPerKm(
 ): number {
   return predictTimeSec(knownDistanceKm, knownTimeSec, targetDistanceKm) / targetDistanceKm;
 }
-
-export function formatDuration(totalSec: number): string {
-  const sec = Math.round(totalSec);
-  const h = Math.floor(sec / 3600);
-  const m = Math.floor((sec % 3600) / 60);
-  const s = sec % 60;
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
-}
-
-export function formatPace(secPerKm: number): string {
-  return `${formatDuration(secPerKm)}/km`;
-}

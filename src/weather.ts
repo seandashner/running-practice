@@ -1,4 +1,4 @@
-// Weather join — OPT-IN, off unless you enabled it (ADR-0007).
+// Weather join — OPT-IN, off unless you enabled it.
 //
 // Annotates each stored Activity with the dew point (and temperature) at the
 // run's hour, from the free Open-Meteo archive. Dew point is the heat-stress
@@ -15,6 +15,7 @@
 //   npm run weather
 
 import { loadActivityEntries, loadEnv, writeJson } from "./lib.ts";
+import { CliError, runAsScript } from "./cli.ts";
 import type { Activity } from "./types.ts";
 
 interface ArchiveResponse {
@@ -35,8 +36,7 @@ async function main(): Promise<void> {
   const lat = Number(latS);
   const lon = Number(lonS);
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
-    console.error(`LOCATION must be "lat,lon" (e.g. 42.95,-71.46). Got: ${loc}`);
-    process.exit(1);
+    throw new CliError(`LOCATION must be "lat,lon" (e.g. 42.95,-71.46). Got: ${loc}`);
   }
 
   const entries = loadActivityEntries();
@@ -55,7 +55,7 @@ async function main(): Promise<void> {
     `&hourly=dew_point_2m,temperature_2m&temperature_unit=fahrenheit&timezone=auto`;
 
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`Open-Meteo ${res.status}: ${await res.text()}`);
+  if (!res.ok) throw new CliError(`Open-Meteo ${res.status}: ${await res.text()}`);
   const data = (await res.json()) as ArchiveResponse;
   const hourly = data.hourly;
   if (!hourly) {
@@ -95,4 +95,4 @@ function activityHourKey(a: Activity): string {
   return `${a.date}T07`;
 }
 
-await main();
+runAsScript(import.meta.url, main);

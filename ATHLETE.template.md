@@ -50,6 +50,14 @@ Dated, evidence-bearing entries. The agent proposes a parameter change with the
 data behind it; you approve; it lands here. This is what keeps the profile honest
 over time (see "Keeping the profile honest" in `COACHING.md`).
 
+**Keep this file's *head* current and bounded; let its *tail* append.** The
+sections above are the live truth — always edit them to the current values. Here,
+**append** a new dated entry at the bottom for each confirmed change; never
+rewrite history. When the log grows long (say past a year or ~15 entries), roll
+the oldest entries into a one-line "**Before `<date>`:** …" summary at the top of
+the log so the agent reads a bounded file, not an ever-growing transcript. The
+current parameters never live only in the log — they live in the sections above.
+
 - **<YYYY-MM-DD>** — Seeded from onboarding. Initial estimates above; all HR
   landmarks are working numbers until confirmed by real data.
 <!-- Example of a later entry:

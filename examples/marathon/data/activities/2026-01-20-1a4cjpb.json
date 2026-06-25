@@ -1,0 +1,27 @@
+{
+  "date": "2026-01-20",
+  "startTimeLocal": "2026-01-20T07:00:00",
+  "type": "run",
+  "source": "intervals",
+  "distanceKm": 6.39,
+  "movingTimeSec": 2414,
+  "avgHr": 137,
+  "maxHr": 150,
+  "paceSecPerKm": 378,
+  "gapSecPerKm": 369,
+  "cadenceSpm": 154,
+  "load": 37,
+  "hrZoneTimesSec": [
+    362,
+    1931,
+    121,
+    0,
+    0
+  ],
+  "weather": {
+    "dewPointF": 42,
+    "tempF": 53,
+    "source": "open-meteo"
+  },
+  "id": "1a4cjpb"
+}

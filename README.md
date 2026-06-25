@@ -91,6 +91,18 @@ metric the coaching read uses). It's **opt-in** — `/onboard` offers it and
 explains the trade (see Privacy). Off, the read still works; it just judges
 conditions from what you tell it.
 
+## Data model
+
+Under the coaching layer, what's built is a small **personal running-data
+substrate**: every source — a screenshot, the Intervals.icu API, an import you
+write — normalizes to one `Activity` record, stored as plain JSON on your disk
+with a stable, source-independent identity (so the same run from two sources
+dedups instead of double-counting). The coaching read only ever sees the
+normalized shape, which is what makes sources swappable and the read degrade
+gracefully. Coaching is the first app on that substrate; the full on-disk
+contract — filename grammar, required/optional fields, the dedup rule, the
+wellness shape, and how to wire a new source — is in **[STORAGE.md](./STORAGE.md)**.
+
 ## Privacy
 
 Local and bring-your-own-key — but a few things *can* leave your machine, and only
@@ -135,8 +147,10 @@ hardcode one doctrine:
 CLAUDE.md              Agent instructions — how this repo fits together
 COACHING.md            Universal coaching principles (read before every read)
 ATHLETE.template.md    Copy → ATHLETE.md (gitignored) for your parameters
+STORAGE.md             The on-disk data contract (Activity, ids, wellness)
 src/
   types.ts             The normalized Activity schema + plan/zone types
+  cli.ts               Shared CLI plumbing (arg parsing, errors, run guard)
   zones.ts             MAF / Karvonen / %HRmax / LTHR derivation
   riegel.ts            Race-time prediction
   plan-gen.ts          The deterministic plan generator (CLI)

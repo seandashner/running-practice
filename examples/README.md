@@ -12,7 +12,7 @@ practice scaling across goals:
 The **base build leads** — a beginner sees themselves first. The **marathon
 anchors the far end** as proof of scale, not the entry bar. Notice how little the
 profile changes across them: same aerobic base, same easy discipline; the race is
-just an orientation and a countdown (ADR-0005).
+just an orientation and a countdown.
 
 Each example folder is self-contained:
 

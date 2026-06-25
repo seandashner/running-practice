@@ -1,22 +1,41 @@
-// Zone derivation — the athlete picks the method at onboarding; the ruleset
-// does not hardcode one doctrine (ADR-0001). Every method here is public math:
-// Maffetone's 180-formula, Karvonen heart-rate reserve, simple %HRmax, and
-// generic %-of-threshold bands. None reproduce a named author's copyrighted
-// zone *table* — the band edges below are round, generic, and ours.
+// Zone derivation — the athlete picks the method at onboarding; the ruleset does
+// not hardcode one doctrine. Methods live in a registry keyed by name, so a fork
+// can drop in a new one with `registerZoneStrategy` without editing this file.
+//
+// Every built-in is public math: Maffetone's 180-formula, Karvonen heart-rate
+// reserve, simple %HRmax, and generic %-of-threshold bands. None reproduce a
+// named author's copyrighted zone table — the band edges below are round,
+// generic, and ours.
 
+import { CliError } from "./cli.ts";
 import type { Zones, ZoneInputs } from "./types.ts";
 
+/** A pluggable zone-derivation strategy. */
+export type ZoneStrategy = (z: ZoneInputs) => Zones;
+
+const ZONE_METHODS: Record<string, ZoneStrategy> = {
+  maf,
+  karvonen,
+  pct_hrmax: pctHrmax,
+  lthr,
+};
+
+/** Register (or override) a zone method by name. The seam for forks. */
+export function registerZoneStrategy(name: string, fn: ZoneStrategy): void {
+  ZONE_METHODS[name] = fn;
+}
+
+/** Names of all registered methods. */
+export function zoneMethods(): string[] {
+  return Object.keys(ZONE_METHODS);
+}
+
 export function deriveZones(z: ZoneInputs): Zones {
-  switch (z.method) {
-    case "maf":
-      return maf(z);
-    case "karvonen":
-      return karvonen(z);
-    case "pct_hrmax":
-      return pctHrmax(z);
-    case "lthr":
-      return lthr(z);
+  const fn = ZONE_METHODS[z.method];
+  if (!fn) {
+    throw new CliError(`Unknown zone method "${z.method}". Available: ${zoneMethods().join(", ")}`);
   }
+  return fn(z);
 }
 
 /**
@@ -25,7 +44,7 @@ export function deriveZones(z: ZoneInputs): Zones {
  * device math needed — the clueless-default method.
  */
 function maf(z: ZoneInputs): Zones {
-  if (z.age == null) throw new Error("MAF needs age.");
+  if (z.age == null) throw new CliError("MAF needs age.");
   const adj = z.mafAdjustment ?? 0;
   const ceiling = 180 - z.age + adj;
   return {
@@ -44,7 +63,7 @@ function maf(z: ZoneInputs): Zones {
  * Easy aerobic running stays at or below ~75% HRR.
  */
 function karvonen(z: ZoneInputs): Zones {
-  if (z.maxHr == null || z.restHr == null) throw new Error("Karvonen needs maxHr and restHr.");
+  if (z.maxHr == null || z.restHr == null) throw new CliError("Karvonen needs maxHr and restHr.");
   const hrr = z.maxHr - z.restHr;
   const at = (frac: number) => Math.round(z.restHr! + frac * hrr);
   const easyCeiling = at(0.75);
@@ -64,7 +83,7 @@ function karvonen(z: ZoneInputs): Zones {
 
 /** Simple percentage of max HR. Easy aerobic running stays under ~78% HRmax. */
 function pctHrmax(z: ZoneInputs): Zones {
-  if (z.maxHr == null) throw new Error("%HRmax needs maxHr.");
+  if (z.maxHr == null) throw new CliError("%HRmax needs maxHr.");
   const at = (frac: number) => Math.round(frac * z.maxHr!);
   const easyCeiling = at(0.78);
   return {
@@ -87,7 +106,7 @@ function pctHrmax(z: ZoneInputs): Zones {
  * author's table.
  */
 function lthr(z: ZoneInputs): Zones {
-  if (z.lthr == null) throw new Error("LTHR method needs lthr.");
+  if (z.lthr == null) throw new CliError("LTHR method needs lthr.");
   const at = (frac: number) => Math.round(frac * z.lthr!);
   const easyCeiling = at(0.85);
   return {
